@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "demo_api",
+  "name": "示例接口",
+  "description": "演示用配置：api.demo.example 不存在，导入后可看到平台页签，但搜不到歌曲属于正常现象。",
+  "enabled": true,
+  "levels": [
+    "standard",
+    { "id": "exhigh", "name": "高品 320K" },
+    { "id": "lossless", "name": "无损 FLAC" }
+  ],
+  "headers": {
+    "User-Agent": "MuteSee/1.0 (Android)",
+    "Referer": "https://demo.example/",
+    "Accept": "application/json"
+  },
+  "search": {
+    "url": "https://api.demo.example/v1/search?keyword={keyword}&page={page}&limit={limit}",
+    "method": "GET",
+    "headers": {
+      "X-Search-From": "mutesee"
+    },
+    "listPath": "data.list",
+    "fields": {
+      "rid": "id",
+      "name": "name",
+      "artist": "artists[0].name | singer",
+      "album": "album.name",
+      "cover": "pic",
+      "duration": "duration"
+    }
+  },
+  "resolve": {
+    "url": "https://api.demo.example/v1/song/url?id={rid}&quality={level}",
+    "method": "GET",
+    "urlPath": "data.url | data.playUrl",
+    "formatPath": "data.format",
+    "headersPath": "data.headers",
+    "backupUrlsPath": "data.backupUrls"
+  }
+}
