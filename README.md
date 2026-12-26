@@ -12,7 +12,7 @@
 [![Android](https://img.shields.io/badge/Android-7.0%2B-34A853?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
 ![Version](https://img.shields.io/badge/Version-0.1.0-4B7BEC?style=flat-square)
 
-[下载最新版](https://github.com/MTK6891/MuteSee/releases/latest) · [导入音源教程](#导入自定义音源) · [反馈问题](https://github.com/MTK6891/MuteSee/issues)
+[下载最新版](https://github.com/MTK6891/MuteSee/releases/latest) · [导入音源教程](#导入自定义音源) · [反馈问题](https://github.com/MTK6891/MuteSee/issues) · [English](README.en.md)
 
 </div>
 
@@ -27,13 +27,13 @@ MuteSee 是一个面向 Android 的本地音乐工具：把歌单截图识别成
 
 ## 界面预览
 
-Android · 识歌 / 搜索 / 下载 / 设置（以下截图取自开发过程中的测试版本，用于展示界面形态；最新界面以实际安装为准）
+Android · 识歌 / 搜索 / 下载 / 设置（实机截图，当前版本界面，玫瑰主题）
 
 <p align="center">
-  <img src="docs/media/screenshots/recognize.png" width="23%" alt="识歌页：选择图片、截屏、粘贴，以及我的歌单与导入入口">
-  <img src="docs/media/screenshots/search.png" width="23%" alt="搜索页：按平台筛选的歌曲结果列表">
-  <img src="docs/media/screenshots/downloads.png" width="23%" alt="下载页：带状态、音质标签与筛选的下载任务">
-  <img src="docs/media/screenshots/settings.png" width="23%" alt="设置页：外观、播放与缓存等分组">
+  <img src="docs/media/screenshots/recognize.jpg" width="23%" alt="识歌页：选择图片、截屏、粘贴，以及我的歌单与导入入口">
+  <img src="docs/media/screenshots/search.jpg" width="23%" alt="搜索页：按平台筛选的歌曲结果列表">
+  <img src="docs/media/screenshots/downloads.jpg" width="23%" alt="下载页：进行中、排队中与已完成的下载任务">
+  <img src="docs/media/screenshots/settings.jpg" width="23%" alt="设置页：外观、播放与缓存、播放、下载分组">
 </p>
 <p align="center"><sub>识歌 · 搜索 · 下载 · 设置</sub></p>
 
