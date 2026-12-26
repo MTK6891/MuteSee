@@ -23,19 +23,19 @@ import kotlinx.serialization.json.JsonObject
 class MgSource(
     private val transport: HttpTransport,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val signSaltProvider: () -> String = { MG_SIGN_SALT },
-    private val deviceIdProvider: () -> String = { MG_DEVICE_ID },
+    private val signSaltProvider: () -> String = { "" },
+    private val deviceIdProvider: () -> String = { "" },
 ) {
     constructor(
         transport: HttpTransport,
         clock: () -> Long = System::currentTimeMillis,
-        signSalt: String = MG_SIGN_SALT,
+        signSalt: String = "",
     ) : this(transport, clock, signSaltProvider = { signSalt })
 
     suspend fun search(keyword: String, page: Int = 1): SearchResult {
         val signSalt = signSaltProvider()
         if (signSalt.isBlank()) {
-            throw SourceException("当前构建未配置咪咕音源，请在 MgSource.kt 中填写 MG_SIGN_SALT 与 MG_DEVICE_ID", code = "MG_NOT_CONFIGURED")
+            throw SourceException("尚未配置咪咕音源，请在「设置 → 音源 → 内置音源网关」导入加密配置", code = "MG_NOT_CONFIGURED")
         }
         val time = clock().toString()
         val switchJson = """{"song":1,"album":0,"singer":0,"tagSong":1,"mvSong":0,"bestShow":1,"songlist":0,"lyricSong":0}"""
@@ -138,13 +138,8 @@ class MgSource(
     }
 
     companion object {
-        /** Migu request-signing salt. The real value is not published; fill it in locally. */
-        const val MG_SIGN_SALT = ""
-
-        /** Migu client device id. The real value is not published; fill it in locally. */
-        const val MG_DEVICE_ID = ""
-
-        fun mgSign(text: String, time: String, salt: String = MG_SIGN_SALT): String =
+        /** Migu request signing; the salt and device id come from the runtime gateway config. */
+        fun mgSign(text: String, time: String, salt: String): String =
             md5Hex(text + salt + time)
     }
 }

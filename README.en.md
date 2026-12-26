@@ -23,7 +23,7 @@ MuteSee is a local-first Android music tool: it recognizes songs from playlist s
 It does not require signing in to any music account. Recognition, matching, downloads and configuration all happen on the device.
 
 > [!IMPORTANT]
-> Third-party signing secrets and endpoint addresses have been removed from the public source. A build produced directly from this repository has **no built-in online sources**: configure your own or import a custom source before searching and downloading. See [Sources and configuration](#sources-and-configuration).
+> The public source carries no usable third-party signing secrets or endpoint addresses. A build produced directly from this repository has **no working gateway-backed built-in sources by default**: import an encrypted gateway config, import a custom source, or use the built-in Bilibili source before searching and downloading online. See [Sources and configuration](#sources-and-configuration).
 
 ## Screenshots
 
@@ -68,7 +68,7 @@ Grab a prebuilt package from [Releases](https://github.com/MTK6891/MuteSee/relea
 MuteSee lets you add your own music sources through a **declarative JSON config**: you describe where the search endpoint is, how to map its fields and where the playable direct link lives. The app then includes the source in search, matching and downloads. It only sends HTTP requests and never executes code.
 
 > [!NOTE]
-> The public build ships no usable third-party source. To search and download online, import a source JSON that you are entitled to use, or fill in your own configuration in the source and rebuild (see [Sources and configuration](#sources-and-configuration)). A custom source needs search and direct-link endpoints that you provide yourself; this repository does not ship or point to any third-party endpoint or key.
+> The public build ships no working gateway-backed source by default. To search and download online, import a source JSON that you are entitled to use, or import an [encrypted gateway config](#built-in-source-gateway-encrypted-config) in the app to enable the built-in platforms (see [Sources and configuration](#sources-and-configuration)). A custom source needs search and direct-link endpoints that you provide yourself; this repository does not ship or point to any third-party endpoint or key.
 
 ### Step 1: Prepare the source JSON
 
@@ -112,7 +112,7 @@ Replace the endpoint addresses and field names with those of your own API.
 ### Step 2: Import it in the app
 
 1. Open the **Settings** tab in the bottom bar and find **自定义音源** (Custom sources) under the source group. When nothing is imported yet, its subtitle reads "导入 JSON 音源，参与搜索、匹配与下载" (Import a JSON source to take part in search, matching and downloads).
-2. Tap **导入新音源** (Import new source).
+2. If no custom source has been imported yet, the dialog opens straight into the **导入自定义音源** (Import custom source) form. Once sources exist, you first see the management list; tap **导入新音源** (Import new source) at the bottom to open the form.
 3. Provide the config in either way:
    - **Paste**: paste the full JSON from Step 1 into the source JSON field.
    - **Pick a file**: tap **选择 JSON 文件** (Choose JSON file) and pick a `.json` file from storage; it is filled into the field automatically.
@@ -179,23 +179,23 @@ Inside `fields`, `rid` (unique song id at this source) and `name` (song title) a
 
 ## Sources and configuration
 
-So the repository can be public, every real third-party signing secret, endpoint address and device identifier has been left blank. They live in `core/source/.../config/SourceConfig.kt` and `core/source/.../sources/MgSource.kt`:
+So the repository can be public, the source code no longer carries **any usable third-party signing secret, gateway address or device identifier**. Every parameter the built-in gateway-backed sources need is injected at runtime and can only come from importing an encrypted config through the [built-in source gateway](#built-in-source-gateway-encrypted-config):
 
-| Location | Constant | Purpose | When blank |
-| --- | --- | --- | --- |
-| `SourceConfig.kt` | `GATEWAY_SIGN_SECRET` | Gateway signing secret | Gateway-backed sources (Kuwo, Kugou, NetEase, QQ, Migu, …) cannot resolve and report "not configured" |
-| `SourceConfig.kt` | `GATEWAY_BASE_URLS` | Gateway mirror list | Same as above |
-| `SourceConfig.kt` | `TX_PROXY_BASE_URL` | QQ Music fallback search proxy | QQ search only uses the official endpoint, with no proxy fallback |
-| `SourceConfig.kt` | `QS_PROXY_BASE_URL` | Qishui Music search proxy | Qishui search is unavailable |
-| `MgSource.kt` | `MG_SIGN_SALT`, `MG_DEVICE_ID` | Migu signing salt and device id | Migu search is unavailable |
+| Parameter | Purpose | When not configured |
+| --- | --- | --- |
+| `gateway.baseUrls` | Gateway mirror list | Gateway-backed sources (Kuwo, Kugou, NetEase, QQ, Migu, …) cannot resolve |
+| `gateway.signSecret` | Gateway signing secret | Same as above |
+| `proxies.tx` | QQ Music fallback search proxy | QQ search only uses the official endpoint, with no proxy fallback |
+| `proxies.qs` | Qishui Music search proxy | Qishui search is unavailable |
+| `migu.signSalt`, `migu.deviceId` | Migu signing salt and device id | Migu search is unavailable |
 
 - To add sources beyond the built-in ones, prefer [custom sources](#importing-a-custom-source); no code change needed.
-- If you own working endpoints and credentials, fill the values back into the constants above and rebuild to restore built-in sources. **Never commit real values to the public repository.**
-- With the values blank, the Bilibili source (public algorithm), playlist link import, OCR recognition, lyrics, local download management and the UI keep working.
+- If you own working endpoints and credentials, write them as a plain config, generate an encrypted bundle with the local script and import it in the app — **no rebuild required**. **Never commit real values to the public repository.**
+- Without a config, the Bilibili source (public algorithm), playlist link import, OCR recognition, lyrics, local download management and the UI keep working.
 
 ### Built-in source gateway (encrypted config)
 
-Newer MuteSee builds can import an **encrypted gateway config file** at runtime to restore the built-in Kuwo / Kugou / NetEase / QQ / Qishui / Migu platforms. When the upstream gateway address or secret changes, users only import a new config JSON — **no new APK is required**.
+MuteSee can import an **encrypted gateway config file** at runtime to restore the built-in Kuwo / Kugou / NetEase / QQ / Qishui / Migu platforms. When the upstream gateway address or secret changes, users only import a new config JSON — **no new APK is required**.
 
 - Entry: **Settings → Sources → Built-in source gateway → Import config** (paste JSON or pick a `.json` file).
 - The file is an encrypted envelope (AES-256-GCM) and plaintext never touches disk: `{"schema":1,"kind":"mutesee_gateway_enc","kid":"v1","iv":"...","data":"..."}`.
@@ -208,7 +208,7 @@ Newer MuteSee builds can import an **encrypted gateway config file** at runtime 
 Requirements: JDK 21 (Gradle and Android modules), JDK 17 (`core:source` toolchain), Android SDK (compileSdk / targetSdk 37.2, build-tools 37.0.0) and the bundled Gradle Wrapper 9.9.3. On Windows the project path must not contain non-ASCII characters; use a plain English directory.
 
 ```sh
-# Unit tests (375 in total)
+# Unit tests (379 in total)
 ./gradlew :kit:testDebugUnitTest :core:source:test :core:ocr:testDebugUnitTest :app:testDebugUnitTest
 
 # Build an installable profile APK (release compilation + debug signing) and a debug APK

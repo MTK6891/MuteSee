@@ -122,7 +122,7 @@ class TxSource(
     private suspend fun searchViaProxy(keyword: String, page: Int, reason: String): SearchResult {
         val proxyBaseUrl = proxyBaseUrlProvider()
         if (proxyBaseUrl.isBlank()) {
-            throw SourceException("QQ 搜索失败: $reason; 当前构建未配置备用搜索代理，请在 SourceConfig 中填写 TX_PROXY_BASE_URL", code = "TX_SEARCH_FAILED")
+            throw SourceException("QQ 搜索失败: $reason; 尚未配置备用搜索代理，请在「设置 → 音源 → 内置音源网关」导入加密配置", code = "TX_SEARCH_FAILED")
         }
         val url = "${proxyBaseUrl.trimEnd('/')}/search/qq-search.php?name=${encodeUriComponent(keyword)}" +
             "&page=$page&limit=30"

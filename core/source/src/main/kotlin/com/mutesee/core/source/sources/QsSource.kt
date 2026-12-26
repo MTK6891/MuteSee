@@ -30,7 +30,7 @@ class QsSource(
     suspend fun search(keyword: String, page: Int = 1): SearchResult {
         val proxyBaseUrl = proxyBaseUrlProvider()
         if (proxyBaseUrl.isBlank()) {
-            throw SourceException("当前构建未配置汽水搜索代理，请在 SourceConfig 中填写 QS_PROXY_BASE_URL", code = "QS_PROXY_NOT_CONFIGURED")
+            throw SourceException("尚未配置汽水搜索代理，请在「设置 → 音源 → 内置音源网关」导入加密配置", code = "QS_PROXY_NOT_CONFIGURED")
         }
         val url = "${proxyBaseUrl.trimEnd('/')}/search/qishui-search.php?keyword=${encodeUriComponent(keyword)}" +
             "&page=$page&limit=30"

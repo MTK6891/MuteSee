@@ -48,7 +48,7 @@ object GatewayAuth {
         nonce: String = randomHex(16),
         deviceId: String = defaultDeviceId(),
         ticket: String? = null,
-        secret: String = SourceConfig.GATEWAY_SIGN_SECRET,
+        secret: String = "",
         appId: String = SourceConfig.GATEWAY_APP_ID,
         appVersion: String = SourceConfig.GATEWAY_APP_VERSION,
         versionCode: String = SourceConfig.GATEWAY_VERSION_CODE,
@@ -101,7 +101,7 @@ class GatewayClient(
         val urls = baseUrls ?: config.baseUrls
         if (secret.isBlank() || urls.isEmpty()) {
             throw SourceException(
-                "当前构建未配置网关音源，请在 SourceConfig 中填写 GATEWAY_SIGN_SECRET 与 GATEWAY_BASE_URLS",
+                "尚未配置内置音源网关，请在「设置 → 音源 → 内置音源网关」导入加密配置",
                 code = "GATEWAY_NOT_CONFIGURED",
             )
         }

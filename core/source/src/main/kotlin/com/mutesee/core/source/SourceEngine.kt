@@ -71,7 +71,7 @@ class SourceEngine(
         transport = transport,
         clock = clock,
         signSaltProvider = { mgSignSalt ?: GatewayConfigHolder.get().mgSignSalt },
-        deviceIdProvider = { GatewayConfigHolder.get().mgDeviceId.ifBlank { MgSource.MG_DEVICE_ID } },
+        deviceIdProvider = { GatewayConfigHolder.get().mgDeviceId },
     )
     private val bili = BiliSource(transport, clock)
     private val customClient = CustomSourceClient(transport)

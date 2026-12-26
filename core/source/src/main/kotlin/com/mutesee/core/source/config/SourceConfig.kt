@@ -14,25 +14,14 @@ data class SourceInfo(
 
 object SourceConfig {
     const val GATEWAY_APP_ID = "qingmusic-android"
-
-    /**
-     * Signing secret for the third-party music gateway. The real value is not published:
-     * fill it in locally before building, and never commit it.
-     */
-    const val GATEWAY_SIGN_SECRET = ""
     const val GATEWAY_APP_VERSION = "1.4.2"
     const val GATEWAY_VERSION_CODE = "26"
     const val GATEWAY_PACKAGE = "com.qingmusic.changqing"
     const val GATEWAY_RESOLVE_PATH = "/music/resolve-url"
-
-    /** Gateway mirrors; add your own mirror URLs locally. Empty disables gateway resolution. */
-    val GATEWAY_BASE_URLS: List<String> = emptyList()
-
-    /** Backup search proxy for QQ Music; leave empty to disable the proxy fallback. */
-    const val TX_PROXY_BASE_URL = ""
-
-    /** Search proxy for Qishui Music; leave empty to disable this source. */
-    const val QS_PROXY_BASE_URL = ""
+    // Gateway addresses, signing secret, QQ/Qishui search proxies and the Migu salt/device id
+    // are runtime-only now: they arrive through the encrypted gateway config imported in
+    // Settings → 内置音源网关 and live in GatewayConfigHolder (see GatewayConfig.kt).
+    // Nothing secret or configurable is compiled into the app any more.
 
     val LEVEL_LABELS = mapOf(
         "standard" to "标准音质",
