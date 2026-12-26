@@ -1,0 +1,32 @@
+TSV /workspace/mutesee/qa-v2/tracks-pwNcMy
+01 未命中 我是如此相信 周杰伦
+01 未命中 超跑女神 周杰伦
+01 期望 11 标题 9 配对 9 未配对输出 [ [ '一電是如此相信', '周本俗' ], [ '超距女神', '周杰伦' ] ]
+02 歌手不符 魔术先生 周杰伦 => 木役
+02 期望 10 标题 10 配对 9 未配对输出 []
+03 歌手不符 17 椎名林檎 => 推名林擒
+03 未命中 他不懂 张杰
+03 期望 10 标题 9 配对 8 未配对输出 [ [ 'ak man', '蔡徐坤' ], [ '他不憧', '张杰' ] ]
+04 未命中 千岁琉璃 鹭起Herons
+04 未命中 20 Questions (feat. 阿尔达克，赵宇) 磊落/阿尔达克
+04 歌手不符 Carnival night 松下奈緒 => 松下奈緒 - THE BEST
+04 歌手不符 Don't Cry (Original) Guns N' Roses => Guns N' Roses Use Your I
+04 歌手不符 凄美地 郭顶 => 郭顶一
+04 歌手不符 Kids Return (孩子们回来了 (选自 坏孩子的天空))* 久石让/新日本爱乐交响乐团* => 久石让/新日本愛乐交响乐团……
+04 歌手不符 JANE DOE 米津玄師/宇多田ヒカル => 米津玄師/宇多田ヒカルーJA.
+04 歌手不符 Merry Christmas Mr. Lawrence 坂本龍一/Brussels Philharm* => t-/Brussels Philharm
+04 未命中 孤独患者 陈奕迅
+04 歌手不符 爛泥 草东没有派对 => 草东设有派对
+04 歌手不符 I'm the One Who's Always Saved 横山克 => 横山克-フルーツパスケッ…
+04 未命中 Dying Is Absolutely Safe Architects
+04 歌手不符 The Voyager Chance Peña => Chance Peia
+04 未命中 永远都会在 旅行团乐队
+04 期望 46 标题 41 配对 32 未配对输出 [
+  [ '干岁琉璃', '라Herons' ],
+  [ '20 Questions (feat.阿达克,赵宇)', '磊落/阿尔达克' ],
+  [ '孤独患考', '陈奕迅' ],
+  [ 'Dying ls Absolutely Safe', 'Architects' ],
+  [ '永近都会在', 'TR니' ]
+]
+05 未命中 我不難過 孙燕姿
+05 期望 12 标题 11 配对 11 未配对输出 [ [ '我不離過', '孙燕姿' ] ]

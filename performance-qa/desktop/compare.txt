@@ -1,0 +1,68 @@
+old
+loadMs=8273
+01 supported=true rows=11 tracks=11 ms=379
+02 supported=true rows=10 tracks=10 ms=234
+03 supported=true rows=11 tracks=10 ms=347
+04 supported=true rows=46 tracks=46 ms=2475
+05 supported=true rows=12 tracks=12 ms=326
+01 supported=true rows=11 tracks=11 ms=176
+02 supported=true rows=10 tracks=10 ms=218
+03 supported=true rows=11 tracks=10 ms=275
+04 supported=true rows=46 tracks=46 ms=1872
+05 supported=true rows=12 tracks=12 ms=299
+01 supported=true rows=11 tracks=11 ms=174
+02 supported=true rows=10 tracks=10 ms=204
+03 supported=true rows=11 tracks=10 ms=290
+04 supported=true rows=46 tracks=46 ms=1910
+05 supported=true rows=12 tracks=12 ms=298
+W32
+loadMs=133
+01 supported=true rows=11 tracks=11 ms=250
+02 supported=true rows=10 tracks=10 ms=217
+03 supported=true rows=11 tracks=10 ms=345
+04 supported=true rows=46 tracks=46 ms=2304
+05 supported=true rows=12 tracks=12 ms=318
+01 supported=true rows=11 tracks=11 ms=169
+02 supported=true rows=10 tracks=10 ms=197
+03 supported=true rows=11 tracks=10 ms=254
+04 supported=true rows=46 tracks=46 ms=1815
+05 supported=true rows=12 tracks=12 ms=283
+01 supported=true rows=11 tracks=11 ms=162
+02 supported=true rows=10 tracks=10 ms=195
+03 supported=true rows=11 tracks=10 ms=254
+04 supported=true rows=46 tracks=46 ms=1745
+05 supported=true rows=12 tracks=12 ms=264
+W32
+loadMs=113
+01 supported=true rows=11 tracks=11 ms=259
+02 supported=true rows=10 tracks=10 ms=204
+03 supported=true rows=11 tracks=10 ms=328
+04 supported=true rows=46 tracks=46 ms=2282
+05 supported=true rows=12 tracks=12 ms=325
+01 supported=true rows=11 tracks=11 ms=167
+02 supported=true rows=10 tracks=10 ms=198
+03 supported=true rows=11 tracks=10 ms=272
+04 supported=true rows=46 tracks=46 ms=1823
+05 supported=true rows=12 tracks=12 ms=274
+01 supported=true rows=11 tracks=11 ms=173
+02 supported=true rows=10 tracks=10 ms=190
+03 supported=true rows=11 tracks=10 ms=266
+04 supported=true rows=46 tracks=46 ms=1808
+05 supported=true rows=12 tracks=12 ms=283
+old
+loadMs=104
+01 supported=true rows=11 tracks=11 ms=265
+02 supported=true rows=10 tracks=10 ms=224
+03 supported=true rows=11 tracks=10 ms=328
+04 supported=true rows=46 tracks=46 ms=2367
+05 supported=true rows=12 tracks=12 ms=320
+01 supported=true rows=11 tracks=11 ms=171
+02 supported=true rows=10 tracks=10 ms=212
+03 supported=true rows=11 tracks=10 ms=286
+04 supported=true rows=46 tracks=46 ms=1864
+05 supported=true rows=12 tracks=12 ms=288
+01 supported=true rows=11 tracks=11 ms=177
+02 supported=true rows=10 tracks=10 ms=202
+03 supported=true rows=11 tracks=10 ms=268
+04 supported=true rows=46 tracks=46 ms=1827
+05 supported=true rows=12 tracks=12 ms=276

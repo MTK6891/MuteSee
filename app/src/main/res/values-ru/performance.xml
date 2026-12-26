@@ -1,0 +1,4 @@
+<resources>
+    <string name="debug_frame_meter">Мониторинг кадров</string>
+    <string name="debug_frame_meter_summary">Отладка · FPS, частота экрана, P95 и доля опоздавших кадров</string>
+</resources>

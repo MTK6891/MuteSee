@@ -1,0 +1,4 @@
+<resources>
+    <string name="debug_frame_meter">帧率监测</string>
+    <string name="debug_frame_meter_summary">调试用 · 显示绘制帧率、屏幕刷新率、P95 帧耗时和超时比例</string>
+</resources>

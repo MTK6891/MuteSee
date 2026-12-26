@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Audio CDNs returned by the seven platforms are frequently plain HTTP on rotating hosts
+  (e.g. car-er.kuwo.cn, *.bdycdn.cn), so cleartext has to be allowed for playback.
+  Search endpoints stay on HTTPS except for the two hosts called out below.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

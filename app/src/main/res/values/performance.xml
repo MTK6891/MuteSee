@@ -1,0 +1,4 @@
+<resources>
+    <string name="debug_frame_meter">Frame performance</string>
+    <string name="debug_frame_meter_summary">Debug · FPS, refresh rate, P95 frame time and missed deadlines</string>
+</resources>

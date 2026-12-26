@@ -1,0 +1,119 @@
+package com.zeroui.kit.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.zeroui.kit.R
+import com.zeroui.kit.glass.BlurredTopBar
+import com.zeroui.kit.glass.LocalGlassHeader
+import com.zeroui.kit.glass.rememberTopBarBackdrop
+import com.zeroui.kit.glass.topBarBlurSource
+import com.zeroui.kit.glass.topBarColor
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+
+/** Back icon button; a chevron inside the HyperOS 4 glass top bar. */
+@Composable
+fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val glass = LocalGlassHeader.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            imageVector = if (glass) MiuixIcons.Symbol.ChevronBackward.vector() else MiuixIcons.Symbol.Back.vector(),
+            contentDescription = stringResource(R.string.back),
+            modifier = Modifier
+                .then(if (glass) Modifier.size(28.dp) else Modifier)
+                .graphicsLayer { if (rtl) scaleX = -1f },
+        )
+    }
+}
+
+/**
+ * Standard page: scaffold, collapsing top bar with blur and free-form content.
+ *
+ * @param onBack Shows a back button when not null.
+ * @param bottomInset Extra bottom padding added to the content padding.
+ */
+@Composable
+fun ZeroPageFrame(
+    title: String,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    bottomInset: Dp = 0.dp,
+    snackbarHost: @Composable () -> Unit = {},
+    header: (@Composable () -> Unit)? = null,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val scrollBehavior = rememberTopBarScrollBehavior()
+    val backdrop = rememberTopBarBackdrop()
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = snackbarHost,
+        topBar = {
+            BlurredTopBar(backdrop, scrollBehavior, alwaysBlur = header != null) {
+                TopAppBar(
+                    title = title,
+                    color = topBarColor(backdrop),
+                    navigationIcon = { if (onBack != null) BackButton(onBack) },
+                    actions = actions,
+                    scrollBehavior = scrollBehavior,
+                    backdrop = backdrop,
+                    bottomContent = { header?.invoke() },
+                )
+            }
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().topBarBlurSource(backdrop)) {
+            content(
+                PaddingValues(
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding() + bottomInset,
+                ),
+            )
+        }
+    }
+}
+
+/** [ZeroPageFrame] with a lazy list. */
+@Composable
+fun ZeroPage(
+    title: String,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    bottomInset: Dp = 0.dp,
+    listState: LazyListState = rememberLazyListState(),
+    content: LazyListScope.() -> Unit,
+) {
+    ZeroPageFrame(
+        title = title,
+        modifier = modifier,
+        onBack = onBack,
+        actions = actions,
+        bottomInset = bottomInset,
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = padding,
+            content = content,
+        )
+    }
+}
