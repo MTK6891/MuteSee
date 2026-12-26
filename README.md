@@ -195,7 +195,7 @@ MuteSee 支持通过 **声明式 JSON 配置** 添加自己的音源：告诉应
 
 ### 内置音源网关（加密配置）
 
-MuteSee 支持在运行时导入**加密的网关配置文件**，让内置的酷我 / 酷狗 / 网易云 / QQ / 汽水 / 咪咕恢复原来的搜索与解析能力；以后网关地址或密钥变化时，只需重新导入新的[配置 JSON](https://github.com/MTK6891/MuteSee-config/blob/main/mutesee-gateway-config.json)，**无需重新安装 APK**。
+MuteSee 支持在运行时导入**加密的网关配置文件**，让内置的酷我 / 酷狗 / 网易云 / QQ / 汽水 / 咪咕恢复原来的搜索与解析能力；以后网关地址或密钥变化时，只需重新导入新的[配置 JSON](https://github.com/MTK6891/MuteSee-config)，**无需重新安装 APK**。
 
 - 入口：**设置 → 音源 → 内置音源网关 → 导入配置**（可粘贴 JSON 或选择 `.json` 文件）。
 - 文件格式是加密信封（AES-256-GCM），明文不落盘：`{"schema":1,"kind":"mutesee_gateway_enc","kid":"v1","iv":"...","data":"..."}`。

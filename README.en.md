@@ -195,7 +195,7 @@ So the repository can be public, the source code no longer carries **any usable 
 
 ### Built-in source gateway (encrypted config)
 
-MuteSee can import an **encrypted gateway config file** at runtime to restore the built-in Kuwo / Kugou / NetEase / QQ / Qishui / Migu platforms. When the upstream gateway address or secret changes, users only import a new [config JSON](https://github.com/MTK6891/MuteSee-config/blob/main/mutesee-gateway-config.json) — **no new APK is required**.
+MuteSee can import an **encrypted gateway config file** at runtime to restore the built-in Kuwo / Kugou / NetEase / QQ / Qishui / Migu platforms. When the upstream gateway address or secret changes, users only import a new [config JSON](https://github.com/MTK6891/MuteSee-config) — **no new APK is required**.
 
 - Entry: **Settings → Sources → Built-in source gateway → Import config** (paste JSON or pick a `.json` file).
 - The file is an encrypted envelope (AES-256-GCM) and plaintext never touches disk: `{"schema":1,"kind":"mutesee_gateway_enc","kid":"v1","iv":"...","data":"..."}`.
