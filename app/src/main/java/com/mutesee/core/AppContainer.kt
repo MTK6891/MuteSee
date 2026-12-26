@@ -19,6 +19,7 @@ import com.mutesee.data.download.DownloadEngine
 import com.mutesee.data.history.PlayHistoryRepository
 import com.mutesee.data.playlist.SavedPlaylistRepository
 import com.mutesee.data.source.CustomSourceRepository
+import com.mutesee.data.source.GatewayConfigRepository
 import com.mutesee.core.ocr.PlaylistOcrEngine
 import com.mutesee.core.ocr.OcrEngine
 import com.mutesee.data.SharedPreferencesSettingsStorage
@@ -44,6 +45,13 @@ class AppContainer(context: Context) {
     val linkImporter: LinkImporter by lazy { LinkImporter() }
     val matchService: MatchService by lazy { MatchService(sourceEngine) }
     val precheckManager: PrecheckManager by lazy { PrecheckManager(sourceEngine) }
+    val gatewayConfigRepository: GatewayConfigRepository by lazy {
+        GatewayConfigRepository(appContext) {
+            sourceEngine.clearCache()
+            matchService.clearCache()
+            precheckManager.clearCache()
+        }.also { it.load() }
+    }
     val downloadEngine: DownloadEngine by lazy {
         DownloadEngine(
             context = appContext,

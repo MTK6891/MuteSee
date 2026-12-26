@@ -1,5 +1,7 @@
 package com.mutesee.core.source
 
+import com.mutesee.core.source.config.GatewayConfig
+import com.mutesee.core.source.config.GatewayConfigHolder
 import com.mutesee.core.source.config.SourceConfig
 import com.mutesee.core.source.http.HttpRequest
 import com.mutesee.core.source.http.HttpTransport
@@ -47,10 +49,14 @@ object GatewayAuth {
         deviceId: String = defaultDeviceId(),
         ticket: String? = null,
         secret: String = SourceConfig.GATEWAY_SIGN_SECRET,
+        appId: String = SourceConfig.GATEWAY_APP_ID,
+        appVersion: String = SourceConfig.GATEWAY_APP_VERSION,
+        versionCode: String = SourceConfig.GATEWAY_VERSION_CODE,
+        packageName: String = SourceConfig.GATEWAY_PACKAGE,
     ): Map<String, String> {
         val bodyHash = sha256Hex(bodyText)
         val message = listOf(
-            SourceConfig.GATEWAY_APP_ID,
+            appId,
             ts,
             nonce,
             method.uppercase(),
@@ -59,10 +65,10 @@ object GatewayAuth {
         ).joinToString("\n")
         val sign = hmacSha256Hex(secret, message)
         val headers = linkedMapOf(
-            "X-Qing-App-Id" to SourceConfig.GATEWAY_APP_ID,
-            "X-Qing-App-Version" to SourceConfig.GATEWAY_APP_VERSION,
-            "X-Qing-App-Version-Code" to SourceConfig.GATEWAY_VERSION_CODE,
-            "X-Qing-App-Package" to SourceConfig.GATEWAY_PACKAGE,
+            "X-Qing-App-Id" to appId,
+            "X-Qing-App-Version" to appVersion,
+            "X-Qing-App-Version-Code" to versionCode,
+            "X-Qing-App-Package" to packageName,
             "X-Qing-Device-Id" to deviceId,
             "X-Qing-Ts" to ts,
             "X-Qing-Nonce" to nonce,
@@ -81,15 +87,19 @@ data class GatewayResolvePayload(
 
 class GatewayClient(
     private val transport: HttpTransport,
-    private val baseUrls: List<String> = SourceConfig.GATEWAY_BASE_URLS,
+    private val baseUrls: List<String>? = null,
     private val clock: () -> Long = System::currentTimeMillis,
     private val deviceIdProvider: () -> String = GatewayAuth::defaultDeviceId,
     private val nonceProvider: () -> String = { GatewayAuth.randomHex(16) },
     private val ticket: String? = null,
-    private val signSecret: String = SourceConfig.GATEWAY_SIGN_SECRET,
+    private val signSecret: String? = null,
+    private val configProvider: () -> GatewayConfig = { GatewayConfigHolder.get() },
 ) {
     suspend fun resolve(source: String, rid: String, level: String = "standard"): GatewayResolvePayload {
-        if (signSecret.isBlank() || baseUrls.isEmpty()) {
+        val config = configProvider()
+        val secret = signSecret ?: config.signSecret
+        val urls = baseUrls ?: config.baseUrls
+        if (secret.isBlank() || urls.isEmpty()) {
             throw SourceException(
                 "当前构建未配置网关音源，请在 SourceConfig 中填写 GATEWAY_SIGN_SECRET 与 GATEWAY_BASE_URLS",
                 code = "GATEWAY_NOT_CONFIGURED",
@@ -101,8 +111,8 @@ class GatewayClient(
             put("level", JsonPrimitive(level))
         }.toString()
         var lastError: SourceException? = null
-        for (baseUrl in baseUrls) {
-            val url = baseUrl + SourceConfig.GATEWAY_RESOLVE_PATH
+        for (baseUrl in urls) {
+            val url = baseUrl.trimEnd('/') + config.resolvePath
             val ts = clock().toString()
             val headers = GatewayAuth.buildHeaders(
                 method = "POST",
@@ -112,7 +122,11 @@ class GatewayClient(
                 nonce = nonceProvider(),
                 deviceId = deviceIdProvider(),
                 ticket = ticket,
-                secret = signSecret,
+                secret = secret,
+                appId = config.appId,
+                appVersion = config.appVersion,
+                versionCode = config.versionCode,
+                packageName = config.packageName,
             ) + mapOf(
                 "Content-Type" to "application/json",
                 "User-Agent" to "okhttp/4.12.0",

@@ -18,6 +18,8 @@ class ZeroApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val settings = container.settings.settings.value
+        // Load the stored encrypted gateway config into memory before the first search.
+        container.gatewayConfigRepository
         AppLogger.install(this, BuildConfig.VERSION_NAME)
         CrashLogger.install(this, settings.crashLog)
         // Keep the system night mode in sync before the activity inflates its theme,

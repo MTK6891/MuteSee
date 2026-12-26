@@ -23,9 +23,17 @@ import kotlinx.serialization.json.JsonObject
 class MgSource(
     private val transport: HttpTransport,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val signSalt: String = MG_SIGN_SALT,
+    private val signSaltProvider: () -> String = { MG_SIGN_SALT },
+    private val deviceIdProvider: () -> String = { MG_DEVICE_ID },
 ) {
+    constructor(
+        transport: HttpTransport,
+        clock: () -> Long = System::currentTimeMillis,
+        signSalt: String = MG_SIGN_SALT,
+    ) : this(transport, clock, signSaltProvider = { signSalt })
+
     suspend fun search(keyword: String, page: Int = 1): SearchResult {
+        val signSalt = signSaltProvider()
         if (signSalt.isBlank()) {
             throw SourceException("当前构建未配置咪咕音源，请在 MgSource.kt 中填写 MG_SIGN_SALT 与 MG_DEVICE_ID", code = "MG_NOT_CONFIGURED")
         }
@@ -40,7 +48,7 @@ class MgSource(
                 url = url,
                 headers = mapOf(
                     "uiVersion" to "A_music_3.6.1",
-                    "deviceId" to MG_DEVICE_ID,
+                    "deviceId" to deviceIdProvider(),
                     "timestamp" to time,
                     "sign" to mgSign(keyword, time, signSalt),
                     "channel" to "0146921",

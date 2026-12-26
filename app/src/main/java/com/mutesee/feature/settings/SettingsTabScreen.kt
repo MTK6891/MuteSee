@@ -75,6 +75,7 @@ fun SettingsTabScreen(bottomPadding: Dp, onNavigate: (AppRoute) -> Unit) {
     val customSources by remember(container) { container.customSourceRepository.observe() }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     var showCustomSources by remember { mutableStateOf(false) }
+    var showGatewayConfig by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     var usedBytes by remember { mutableLongStateOf(0L) }
@@ -215,6 +216,16 @@ fun SettingsTabScreen(bottomPadding: Dp, onNavigate: (AppRoute) -> Unit) {
                         startAction = { PreferenceIcon(SettingIcons.share) },
                         onClick = { showCustomSources = true },
                     )
+                    ArrowPreference(
+                        title = stringResource(R.string.gateway_title),
+                        summary = if (container.gatewayConfigRepository.current().gatewayReady) {
+                            stringResource(R.string.gateway_entry_configured)
+                        } else {
+                            stringResource(R.string.gateway_entry_unconfigured)
+                        },
+                        startAction = { PreferenceIcon(SettingIcons.importData) },
+                        onClick = { showGatewayConfig = true },
+                    )
                 }
             }
             item(key = "label-others", contentType = "heading") { SectionTitle(stringResource(R.string.others)) }
@@ -241,6 +252,13 @@ fun SettingsTabScreen(bottomPadding: Dp, onNavigate: (AppRoute) -> Unit) {
         CustomSourcesDialog(
             repository = container.customSourceRepository,
             onDismiss = { showCustomSources = false },
+        )
+    }
+
+    if (showGatewayConfig) {
+        GatewayConfigDialog(
+            repository = container.gatewayConfigRepository,
+            onDismiss = { showGatewayConfig = false },
         )
     }
 

@@ -20,9 +20,15 @@ import com.mutesee.core.source.util.strOrNull
 
 class QsSource(
     private val transport: HttpTransport,
-    private val proxyBaseUrl: String = "",
+    private val proxyBaseUrlProvider: () -> String = { "" },
 ) {
+    constructor(
+        transport: HttpTransport,
+        proxyBaseUrl: String,
+    ) : this(transport, proxyBaseUrlProvider = { proxyBaseUrl })
+
     suspend fun search(keyword: String, page: Int = 1): SearchResult {
+        val proxyBaseUrl = proxyBaseUrlProvider()
         if (proxyBaseUrl.isBlank()) {
             throw SourceException("当前构建未配置汽水搜索代理，请在 SourceConfig 中填写 QS_PROXY_BASE_URL", code = "QS_PROXY_NOT_CONFIGURED")
         }

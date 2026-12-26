@@ -1,6 +1,7 @@
 package com.mutesee.core.source
 
 import com.mutesee.core.source.config.SourceConfig
+import com.mutesee.core.source.config.GatewayConfigHolder
 import com.mutesee.core.source.config.SourceInfo
 import com.mutesee.core.source.custom.CustomSourceClient
 import com.mutesee.core.source.custom.CustomSourceRegistry
@@ -39,12 +40,12 @@ class SourceEngine(
     private val transport: HttpTransport = JvmHttpTransport(),
     private val clock: () -> Long = System::currentTimeMillis,
     private val cacheTtlMs: Long = DEFAULT_CACHE_TTL_MS,
-    private val gatewayBaseUrls: List<String> = SourceConfig.GATEWAY_BASE_URLS,
+    private val gatewayBaseUrls: List<String>? = null,
     private val ticket: String? = null,
-    private val gatewaySignSecret: String = SourceConfig.GATEWAY_SIGN_SECRET,
-    private val txProxyBaseUrl: String = SourceConfig.TX_PROXY_BASE_URL,
-    private val qsProxyBaseUrl: String = SourceConfig.QS_PROXY_BASE_URL,
-    private val mgSignSalt: String = MgSource.MG_SIGN_SALT,
+    private val gatewaySignSecret: String? = null,
+    private val txProxyBaseUrl: String? = null,
+    private val qsProxyBaseUrl: String? = null,
+    private val mgSignSalt: String? = null,
 ) {
     private val gateway = GatewayClient(
         transport = transport,
@@ -52,13 +53,26 @@ class SourceEngine(
         clock = clock,
         ticket = ticket,
         signSecret = gatewaySignSecret,
+        configProvider = { GatewayConfigHolder.get() },
     )
     private val kw = KwSource(transport)
     private val kg = KgSource(transport)
     private val wy = WySource(transport)
-    private val tx = TxSource(transport, clock, txProxyBaseUrl)
-    private val qs = QsSource(transport, qsProxyBaseUrl)
-    private val mg = MgSource(transport, clock, mgSignSalt)
+    private val tx = TxSource(
+        transport = transport,
+        clock = clock,
+        proxyBaseUrlProvider = { txProxyBaseUrl ?: GatewayConfigHolder.get().txProxyBaseUrl },
+    )
+    private val qs = QsSource(
+        transport = transport,
+        proxyBaseUrlProvider = { qsProxyBaseUrl ?: GatewayConfigHolder.get().qsProxyBaseUrl },
+    )
+    private val mg = MgSource(
+        transport = transport,
+        clock = clock,
+        signSaltProvider = { mgSignSalt ?: GatewayConfigHolder.get().mgSignSalt },
+        deviceIdProvider = { GatewayConfigHolder.get().mgDeviceId.ifBlank { MgSource.MG_DEVICE_ID } },
+    )
     private val bili = BiliSource(transport, clock)
     private val customClient = CustomSourceClient(transport)
 

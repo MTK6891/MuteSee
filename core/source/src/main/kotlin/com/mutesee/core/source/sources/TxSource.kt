@@ -27,8 +27,14 @@ import com.mutesee.core.source.util.strOrNull
 class TxSource(
     private val transport: HttpTransport,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val proxyBaseUrl: String = "",
+    private val proxyBaseUrlProvider: () -> String = { "" },
 ) {
+    constructor(
+        transport: HttpTransport,
+        clock: () -> Long = System::currentTimeMillis,
+        proxyBaseUrl: String,
+    ) : this(transport, clock, proxyBaseUrlProvider = { proxyBaseUrl })
+
     suspend fun search(keyword: String, page: Int = 1): SearchResult {
         val searchid = clock().toString() + randomId(6).uppercase()
         val payload = buildJsonObject {
@@ -114,6 +120,7 @@ class TxSource(
     }
 
     private suspend fun searchViaProxy(keyword: String, page: Int, reason: String): SearchResult {
+        val proxyBaseUrl = proxyBaseUrlProvider()
         if (proxyBaseUrl.isBlank()) {
             throw SourceException("QQ 搜索失败: $reason; 当前构建未配置备用搜索代理，请在 SourceConfig 中填写 TX_PROXY_BASE_URL", code = "TX_SEARCH_FAILED")
         }
