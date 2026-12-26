@@ -8,13 +8,9 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
@@ -24,9 +20,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.foundation.BorderStroke
@@ -364,31 +358,12 @@ fun MainScreen(
                     DockAnimation(targetBottomPadding, animatedPadding)
                 },
             ) {
-                AnimatedContent(
-                    targetState = tab,
-                    modifier = Modifier.fillMaxSize(),
-                    contentKey = { it },
-                    transitionSpec = {
-                        if (reducedMotion) {
-                            fadeIn(tween(120)) togetherWith fadeOut(tween(100))
-                        } else {
-                            // Pages follow the tab order: the new one enters from the side it
-                            // lives on while the old one fades back, so the switch reads as
-                            // one continuous move instead of a hard cut.
-                            val direction = if (targetState.ordinal >= initialState.ordinal) 1f else -1f
-                            val enter = fadeIn(tween(220, delayMillis = 30)) +
-                                slideInHorizontally(
-                                    tween(300, easing = FastOutSlowInEasing),
-                                ) { width -> (direction * width / 18f).toInt() }
-                            val exit = fadeOut(tween(150)) +
-                                slideOutHorizontally(
-                                    tween(220, easing = FastOutSlowInEasing),
-                                ) { width -> (-direction * width / 28f).toInt() }
-                            (enter togetherWith exit).using(SizeTransform(clip = false))
-                        }
-                    },
-                    label = "mainTabs",
-                ) { pageTab ->
+                // Tabs switch with a direct cut. The old slide-and-fade overlapped two translucent
+                // pages for ~300 ms, which made every switch flash through the bare page colour;
+                // a single composed page also keeps the switch from doing double the draw work.
+                // Per-tab state is still retained by SaveableStateProvider.
+                Box(modifier = Modifier.fillMaxSize()) {
+                    val pageTab = tab
                     tabStates.SaveableStateProvider(pageTab.name) {
                         // Search, downloads, history and settings use the Card Slice translucent
                         // surface (like the recognise page) instead of one blur per card.

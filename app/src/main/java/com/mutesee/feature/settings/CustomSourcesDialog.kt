@@ -132,6 +132,9 @@ private fun customIssueText(issue: CustomSourceIssue): String {
 /**
  * "自定义音源" manager: lists imported sources with an enable switch, accepts a pasted or
  * picked JSON config and shows every validation problem until the config is valid.
+ *
+ * With no imported sources the dialog opens straight into the import form; the list (and the
+ * "导入新音源" entry) only appears once there is something to manage.
  */
 @Composable
 fun CustomSourcesDialog(
@@ -165,9 +168,12 @@ fun CustomSourcesDialog(
     }
 
     val target = deleteTarget
+    // Nothing imported yet: the empty list would only be a signpost to the import form, so show
+    // the form itself instead of an extra "导入新音源" step.
+    val importActive = importing || sources.isEmpty()
     val title = when {
         target != null -> stringResource(R.string.custom_delete_title)
-        importing -> stringResource(R.string.custom_import_title)
+        importActive -> stringResource(R.string.custom_import_title)
         else -> stringResource(R.string.custom_sources_title)
     }
     WindowDialog(
@@ -176,7 +182,7 @@ fun CustomSourcesDialog(
         onDismissRequest = {
             when {
                 target != null -> deleteTarget = null
-                importing -> importing = false
+                importActive -> if (sources.isEmpty()) onDismiss() else importing = false
                 else -> onDismiss()
             }
         },
@@ -212,7 +218,7 @@ fun CustomSourcesDialog(
                         )
                     }
                 }
-                importing -> {
+                importActive -> {
                     Text(
                         text = stringResource(R.string.custom_import_hint),
                         style = ZeroTheme.typography.caption,
@@ -255,7 +261,7 @@ fun CustomSourcesDialog(
                         TextButton(
                             text = stringResource(R.string.cancel),
                             onClick = {
-                                importing = false
+                                if (sources.isEmpty()) onDismiss() else importing = false
                                 issues = emptyList()
                             },
                             variant = ButtonVariant.Secondary,
@@ -299,29 +305,6 @@ fun CustomSourcesDialog(
                         onClick = { picker.launch(arrayOf("*/*")) },
                         enabled = !busy,
                         variant = ButtonVariant.Secondary,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                sources.isEmpty() -> {
-                    Text(
-                        text = stringResource(R.string.custom_sources_empty),
-                        style = ZeroTheme.typography.body,
-                        color = ZeroTheme.colors.contentMuted,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    TextButton(
-                        text = stringResource(R.string.custom_import_new),
-                        onClick = {
-                            issues = emptyList()
-                            importing = true
-                        },
-                        variant = ButtonVariant.Primary,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    TextButton(
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
