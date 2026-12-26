@@ -1,2 +1,0 @@
-query='' snapshots=200 rows=500 medianBatchMs old=1.208 W32=0.2139
-query='track' snapshots=200 rows=500 medianBatchMs old=2.6503 W32=0.2104
