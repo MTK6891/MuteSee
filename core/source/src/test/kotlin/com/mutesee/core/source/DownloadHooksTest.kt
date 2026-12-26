@@ -62,6 +62,7 @@ class DownloadHooksTest {
             transport = transport,
             clock = { 1_000L },
             gatewayBaseUrls = listOf("https://gw.test/v1"),
+            gatewaySignSecret = "test-gateway-secret",
         )
         assertEquals("https://cdn.test/a.mp3", engine.resolve("kw", "9", "standard").url)
         engine.resolve("kw", "9", "standard")

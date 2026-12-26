@@ -86,8 +86,15 @@ class GatewayClient(
     private val deviceIdProvider: () -> String = GatewayAuth::defaultDeviceId,
     private val nonceProvider: () -> String = { GatewayAuth.randomHex(16) },
     private val ticket: String? = null,
+    private val signSecret: String = SourceConfig.GATEWAY_SIGN_SECRET,
 ) {
     suspend fun resolve(source: String, rid: String, level: String = "standard"): GatewayResolvePayload {
+        if (signSecret.isBlank() || baseUrls.isEmpty()) {
+            throw SourceException(
+                "当前构建未配置网关音源，请在 SourceConfig 中填写 GATEWAY_SIGN_SECRET 与 GATEWAY_BASE_URLS",
+                code = "GATEWAY_NOT_CONFIGURED",
+            )
+        }
         val body = buildJsonObject {
             put("source", JsonPrimitive(source))
             put("rid", JsonPrimitive(rid))
@@ -105,6 +112,7 @@ class GatewayClient(
                 nonce = nonceProvider(),
                 deviceId = deviceIdProvider(),
                 ticket = ticket,
+                secret = signSecret,
             ) + mapOf(
                 "Content-Type" to "application/json",
                 "User-Agent" to "okhttp/4.12.0",

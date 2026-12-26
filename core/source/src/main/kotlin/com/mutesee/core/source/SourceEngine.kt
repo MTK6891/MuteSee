@@ -41,19 +41,24 @@ class SourceEngine(
     private val cacheTtlMs: Long = DEFAULT_CACHE_TTL_MS,
     private val gatewayBaseUrls: List<String> = SourceConfig.GATEWAY_BASE_URLS,
     private val ticket: String? = null,
+    private val gatewaySignSecret: String = SourceConfig.GATEWAY_SIGN_SECRET,
+    private val txProxyBaseUrl: String = SourceConfig.TX_PROXY_BASE_URL,
+    private val qsProxyBaseUrl: String = SourceConfig.QS_PROXY_BASE_URL,
+    private val mgSignSalt: String = MgSource.MG_SIGN_SALT,
 ) {
     private val gateway = GatewayClient(
         transport = transport,
         baseUrls = gatewayBaseUrls,
         clock = clock,
         ticket = ticket,
+        signSecret = gatewaySignSecret,
     )
     private val kw = KwSource(transport)
     private val kg = KgSource(transport)
     private val wy = WySource(transport)
-    private val tx = TxSource(transport, clock)
-    private val qs = QsSource(transport)
-    private val mg = MgSource(transport, clock)
+    private val tx = TxSource(transport, clock, txProxyBaseUrl)
+    private val qs = QsSource(transport, qsProxyBaseUrl)
+    private val mg = MgSource(transport, clock, mgSignSalt)
     private val bili = BiliSource(transport, clock)
     private val customClient = CustomSourceClient(transport)
 

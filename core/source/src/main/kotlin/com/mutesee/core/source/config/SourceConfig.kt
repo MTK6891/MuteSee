@@ -28,6 +28,12 @@ object SourceConfig {
     /** Gateway mirrors; add your own mirror URLs locally. Empty disables gateway resolution. */
     val GATEWAY_BASE_URLS: List<String> = emptyList()
 
+    /** Backup search proxy for QQ Music; leave empty to disable the proxy fallback. */
+    const val TX_PROXY_BASE_URL = ""
+
+    /** Search proxy for Qishui Music; leave empty to disable this source. */
+    const val QS_PROXY_BASE_URL = ""
+
     val LEVEL_LABELS = mapOf(
         "standard" to "标准音质",
         "exhigh" to "超高音质",

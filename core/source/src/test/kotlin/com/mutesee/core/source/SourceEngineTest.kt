@@ -12,6 +12,8 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class SourceEngineTest {
+    private val testGatewaySecret = "test-gateway-secret"
+
     private val gatewaySuccess = """{"code":0,"traceId":"tr-1","data":{
         "url":"https://cdn.example/a.flac","backup_urls":["https://b.example/a.flac"],
         "headers":{"Referer":"https://music.example/"},
@@ -28,6 +30,7 @@ class SourceEngineTest {
                 ts = req.headers.getValue("X-Qing-Ts"),
                 nonce = req.headers.getValue("X-Qing-Nonce"),
                 deviceId = req.headers.getValue("X-Qing-Device-Id"),
+                secret = testGatewaySecret,
             )["X-Qing-Sign"]
             assertEquals(expected, req.headers["X-Qing-Sign"])
             assertEquals("""{"source":"kw","rid":"123","level":"standard"}""", req.body)
@@ -38,6 +41,7 @@ class SourceEngineTest {
             transport = transport,
             clock = { 1_700_000_000_000L },
             gatewayBaseUrls = listOf("https://gw.test/v1"),
+            gatewaySignSecret = testGatewaySecret,
         )
         val result = engine.resolve("kw", "123", "standard")
 
@@ -71,6 +75,7 @@ class SourceEngineTest {
         val engine = SourceEngine(
             transport = transport,
             gatewayBaseUrls = listOf("https://gw1/v1", "https://gw2/v1", "https://gw3/v1"),
+            gatewaySignSecret = testGatewaySecret,
         )
         val result = engine.resolve("kw", "123")
         assertEquals("https://cdn.example/a.flac", result.url)
@@ -86,6 +91,7 @@ class SourceEngineTest {
         val engine = SourceEngine(
             transport = transport,
             gatewayBaseUrls = listOf("https://gw1/v1", "https://gw2/v1"),
+            gatewaySignSecret = testGatewaySecret,
         )
         try {
             engine.resolve("kw", "123")
@@ -133,7 +139,13 @@ class SourceEngineTest {
     @Test
     fun searchAllRunsAtMostTwoSearchesAtOnce() = runBlocking {
         val transport = FakeTransport { req -> slowMinimalResponse(req.url) }
-        val engine = SourceEngine(transport = transport)
+        val engine = SourceEngine(
+            transport = transport,
+            gatewaySignSecret = testGatewaySecret,
+            txProxyBaseUrl = "https://proxy.test",
+            qsProxyBaseUrl = "https://proxy.test",
+            mgSignSalt = "test-mg-salt",
+        )
         val outcomes = engine.searchAll("晴天")
 
         assertEquals(SourceConfig.SOURCE_IDS, outcomes.map { it.source })
@@ -166,6 +178,7 @@ class SourceEngineTest {
         val engine = SourceEngine(
             transport = transport,
             gatewayBaseUrls = listOf("https://gw.test/v1"),
+            gatewaySignSecret = testGatewaySecret,
         )
         engine.resolve("kw", "123")
         engine.resolve("kw", "123")

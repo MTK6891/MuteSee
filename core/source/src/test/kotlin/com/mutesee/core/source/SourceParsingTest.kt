@@ -190,7 +190,7 @@ class SourceParsingTest {
                 """{"code":"000000","resultNum":"2","songResultData":{"resultList":[[{"songId":"m1","name":"晴天","singerList":[{"name":"周杰伦"}],"album":"叶惠美","duration":269,"img3":"/v1/a.jpg"}],[{"songId":"m1","name":"晴天"},{"songId":"m2","name":"七里香","audioFormats":[{"formatType":"SQ","asize":4096},{"formatType":"PQ","isize":1024}]}]]}}""",
             )
         }
-        val result = MgSource(transport, clock = { 1_700_000_000_000L }).search("晴天")
+        val result = MgSource(transport, clock = { 1_700_000_000_000L }, signSalt = "test-mg-salt").search("晴天")
         assertEquals(2L, result.total)
         assertEquals(2, result.count)
         assertEquals(listOf("m1", "m2"), result.items.map { it.rid })
@@ -203,7 +203,7 @@ class SourceParsingTest {
         assertEquals("4.00 KB", second.quality[0].size)
 
         val bad = FakeTransport { jsonResponse("""{"code":"1001","info":"no permission"}""") }
-        val err = runCatching { runBlocking { MgSource(bad).search("x") } }.exceptionOrNull() as SourceException
+        val err = runCatching { runBlocking { MgSource(bad, signSalt = "test-mg-salt").search("x") } }.exceptionOrNull() as SourceException
         assertEquals("MG_SEARCH_FAILED", err.code)
     }
 

@@ -23,8 +23,12 @@ import kotlinx.serialization.json.JsonObject
 class MgSource(
     private val transport: HttpTransport,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val signSalt: String = MG_SIGN_SALT,
 ) {
     suspend fun search(keyword: String, page: Int = 1): SearchResult {
+        if (signSalt.isBlank()) {
+            throw SourceException("当前构建未配置咪咕音源，请在 MgSource.kt 中填写 MG_SIGN_SALT 与 MG_DEVICE_ID", code = "MG_NOT_CONFIGURED")
+        }
         val time = clock().toString()
         val switchJson = """{"song":1,"album":0,"singer":0,"tagSong":1,"mvSong":0,"bestShow":1,"songlist":0,"lyricSong":0}"""
         val url = "https://jadeite.migu.cn/music_search/v3/search/searchAll?isCorrect=0&isCopyright=1" +
@@ -38,7 +42,7 @@ class MgSource(
                     "uiVersion" to "A_music_3.6.1",
                     "deviceId" to MG_DEVICE_ID,
                     "timestamp" to time,
-                    "sign" to mgSign(keyword, time),
+                    "sign" to mgSign(keyword, time, signSalt),
                     "channel" to "0146921",
                     "User-Agent" to "Mozilla/5.0 (Linux; U; Android 11.0.0; zh-cn; MI 11 Build/OPR1.170623.032) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
                 ),
